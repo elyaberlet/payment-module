@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: payment-service
+
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  kafka:
+    payment-events-topic: ${PAYMENT_EVENTS_TOPIC:payment-events}
+
+payment-gateway:
+  base-url: ${PAYMENT_GATEWAY_BASE_URL:https://www.random.org}
+
+mongock:
+  migration-scan-package:
+    - com.innowise.paymentservice.migration
+  transaction-enabled: false
