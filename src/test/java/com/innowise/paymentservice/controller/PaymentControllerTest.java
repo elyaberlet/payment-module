@@ -267,7 +267,6 @@ class PaymentControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    // ---------- GET /api/payments ----------
 
     @Test
     void getPayments_shouldOverrideUserIdWithJwtUserForRegularUser() throws Exception {
@@ -434,8 +433,6 @@ class PaymentControllerTest {
         verifyNoInteractions(paymentService);
     }
 
-    // ---------- GET /api/payments/users/{userId}/summary ----------
-
     @Test
     void getUserPaymentSummary_shouldReturnTotalForOwnUser() throws Exception {
         when(paymentService.getUserPaymentSummary(
@@ -513,8 +510,6 @@ class PaymentControllerTest {
                 .andExpect(jsonPath("$.message")
                         .value("Start date must not be after end date"));
     }
-
-    // ---------- GET /api/payments/summary ----------
 
     @Test
     void getPlatformPaymentSummary_shouldReturnTotalForAdmin() throws Exception {

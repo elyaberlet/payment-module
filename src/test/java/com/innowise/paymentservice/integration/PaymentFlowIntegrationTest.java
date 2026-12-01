@@ -51,10 +51,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Сквозной сценарий: REST -> MongoDB -> внешний генератор чисел (WireMock) -> Kafka.
- * Нужен запущенный Docker (MongoDB и Kafka поднимаются через Testcontainers).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -101,8 +97,6 @@ class PaymentFlowIntegrationTest {
         GATEWAY.resetAll();
         paymentRepository.deleteAll();
     }
-
-    // ---------- асинхронная обработка и Kafka ----------
 
     @Test
     void evenNumber_shouldReturnAcceptedThenFinishAsSuccessAndPublishEvent() throws Exception {
@@ -161,8 +155,6 @@ class PaymentFlowIntegrationTest {
                 .isEqualTo(PaymentStatus.FAILED);
     }
 
-    // ---------- права доступа ----------
-
     @Test
     void getById_shouldAllowOwnerAndAdminAndRejectOtherUser() throws Exception {
         Payment payment = paymentRepository.save(
@@ -205,8 +197,6 @@ class PaymentFlowIntegrationTest {
 
         assertThat(paymentRepository.count()).isZero();
     }
-
-    // ---------- фильтры и суммы ----------
 
     @Test
     void list_shouldHideForeignPaymentsFromUserButNotFromAdmin() throws Exception {
@@ -305,8 +295,6 @@ class PaymentFlowIntegrationTest {
                         .with(asUser(1, "ADMIN")))
                 .andExpect(status().isBadRequest());
     }
-
-    // ---------- Mongock ----------
 
     @Test
     void mongockMigration_shouldHaveCreatedIndexesOnStartup() {

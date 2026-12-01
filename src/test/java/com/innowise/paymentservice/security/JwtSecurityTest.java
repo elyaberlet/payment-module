@@ -40,12 +40,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Проверяет настоящую валидацию JWT: подпись по JWKS, срок действия,
- * тип токена и роль из claim "role".
- *
- * JWKS отдаёт WireMock, токены подписываются тестовым RSA-ключом.
- */
 @WebMvcTest(PaymentController.class)
 @Import(SecurityConfig.class)
 class JwtSecurityTest {
@@ -210,8 +204,6 @@ class JwtSecurityTest {
         mockMvc.perform(get("/api/payments"))
                 .andExpect(status().isUnauthorized());
     }
-
-    // ---------- helpers ----------
 
     private static String token(
             RSAPrivateKey key,

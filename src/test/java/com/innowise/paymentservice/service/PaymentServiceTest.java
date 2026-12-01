@@ -168,12 +168,10 @@ class PaymentServiceTest {
                 () -> paymentService.getPaymentById("missing", 7L, false)
         );
 
-        assertEquals("Payment not found: missing", exception.getMessage());
+        assertEquals("Payment not found", exception.getMessage());
 
         verifyNoInteractions(paymentMapper);
     }
-
-    // ---------- getPayments ----------
 
     @Test
     void getPaymentsMapsRepositoryResultsAndPreservesPageMetadata() {
@@ -265,8 +263,6 @@ class PaymentServiceTest {
         verifyNoInteractions(paymentMapper);
     }
 
-    // ---------- агрегации ----------
-
     @Test
     void userSummaryDelegatesToAggregationRepository() {
         Instant start = Instant.parse("2026-01-01T00:00:00Z");
@@ -346,8 +342,6 @@ class PaymentServiceTest {
 
         verifyNoInteractions(paymentRepository);
     }
-
-    // ---------- helpers ----------
 
     private static Payment payment(String id, Long userId) {
         Payment payment = new Payment();

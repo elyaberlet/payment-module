@@ -49,8 +49,6 @@ class PaymentRepositoryTest {
         paymentRepository.deleteAll();
     }
 
-    // ---------- сохранение и маппинг ----------
-
     @Test
     void save_shouldStoreFieldsUnderDocumentNamesAndAmountAsDecimal128() {
         Payment saved = paymentRepository.save(
@@ -87,8 +85,6 @@ class PaymentRepositoryTest {
         assertThat(found.getTimestamp())
                 .isEqualTo(Instant.parse("2026-01-10T12:00:00Z"));
     }
-
-    // ---------- findByFilters ----------
 
     @Test
     void findByFilters_withoutFiltersShouldReturnAllPayments() {
@@ -236,8 +232,6 @@ class PaymentRepositoryTest {
                         second.compareTo(first));
     }
 
-    // ---------- агрегации ----------
-
     @Test
     void getTotalAmountByUserIdAndDateRange_shouldSumOnlySuccessfulPaymentsOfUserInRange() {
         seedForAggregation();
@@ -291,8 +285,6 @@ class PaymentRepositoryTest {
                 paymentRepository.getTotalAmountByDateRange(from, to)
         ).isEqualByComparingTo("0");
     }
-
-    // ---------- данные ----------
 
     private void seedForFilters() {
         paymentRepository.saveAll(List.of(
