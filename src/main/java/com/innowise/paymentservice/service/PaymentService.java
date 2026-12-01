@@ -11,6 +11,7 @@ import com.innowise.paymentservice.model.PaymentStatus;
 import com.innowise.paymentservice.repository.PaymentFilter;
 import com.innowise.paymentservice.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class PaymentService {
 
@@ -42,6 +44,8 @@ public class PaymentService {
 
         paymentProcessingService.processPaymentAsync(savedPayment.getId());
 
+        log.info("Payment created. Asynchronous processing scheduled.");
+
         return paymentMapper.toResponse(savedPayment);
     }
 
@@ -52,7 +56,7 @@ public class PaymentService {
     ) {
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new PaymentNotFoundException(
-                        "Payment not found: " + paymentId
+                        "Payment not found"
                 ));
 
         if (!isAdmin && !userId.equals(payment.getUserId())) {

@@ -27,6 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -48,8 +51,6 @@ jobs:
 
       - name: Code analysis (SonarCloud)
         if: (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && env.SONAR_TOKEN != ''
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           ./mvnw -B -ntp
           org.sonarsource.scanner.maven:sonar-maven-plugin:3.10.0.2594:sonar
