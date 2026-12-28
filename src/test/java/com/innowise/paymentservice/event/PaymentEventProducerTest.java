@@ -7,7 +7,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.util.concurrent.CompletableFuture;
@@ -28,8 +27,7 @@ class PaymentEventProducerTest {
 
     @BeforeEach
     void setUp() {
-        producer = new PaymentEventProducer(kafkaTemplate);
-        ReflectionTestUtils.setField(producer, "topic", TOPIC);
+        producer = new PaymentEventProducer(kafkaTemplate, TOPIC);
     }
 
     @Test
