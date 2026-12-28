@@ -1,14 +1,12 @@
 package com.innowise.paymentservice.service;
 
 import com.innowise.paymentservice.client.PaymentGatewayClient;
-import com.innowise.paymentservice.event.PaymentCompletedEvent;
-import com.innowise.paymentservice.event.PaymentEventProducer;
+import com.innowise.paymentservice.event.PaymentEventPublisher;
 import com.innowise.paymentservice.model.Payment;
 import com.innowise.paymentservice.model.PaymentStatus;
 import com.innowise.paymentservice.repository.PaymentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -34,7 +32,7 @@ class PaymentProcessingServiceTest {
     private PaymentGatewayClient paymentGatewayClient;
 
     @Mock
-    private PaymentEventProducer paymentEventProducer;
+    private PaymentEventPublisher paymentEventPublisher;
 
     @Mock
     private MongoTemplate mongoTemplate;
@@ -56,16 +54,7 @@ class PaymentProcessingServiceTest {
         assertEquals(PaymentStatus.SUCCESS, payment.getStatus());
         assertNull(payment.getProcessingUntil());
 
-        ArgumentCaptor<PaymentCompletedEvent> event =
-                ArgumentCaptor.forClass(PaymentCompletedEvent.class);
-
-        verify(paymentEventProducer).sendPaymentCompletedEvent(event.capture());
-
-        assertEquals("p-1", event.getValue().paymentId());
-        assertEquals(101L, event.getValue().orderId());
-        assertEquals(7L, event.getValue().userId());
-        assertEquals(PaymentStatus.SUCCESS, event.getValue().status());
-        assertEquals(new BigDecimal("25.50"), event.getValue().paymentAmount());
+        verify(paymentEventPublisher).publish(payment);
     }
 
     @Test
@@ -81,9 +70,7 @@ class PaymentProcessingServiceTest {
 
         assertEquals(PaymentStatus.FAILED, payment.getStatus());
 
-        verify(paymentEventProducer).sendPaymentCompletedEvent(
-                argThat(event -> event.status() == PaymentStatus.FAILED)
-        );
+        verify(paymentEventPublisher).publish(payment);
     }
 
     @Test
@@ -115,9 +102,7 @@ class PaymentProcessingServiceTest {
 
         assertEquals(PaymentStatus.FAILED, payment.getStatus());
 
-        verify(paymentEventProducer).sendPaymentCompletedEvent(
-                argThat(event -> event.status() == PaymentStatus.FAILED)
-        );
+        verify(paymentEventPublisher).publish(payment);
     }
 
     @Test
@@ -134,32 +119,7 @@ class PaymentProcessingServiceTest {
 
         assertEquals(PaymentStatus.FAILED, payment.getStatus());
 
-        verify(paymentEventProducer).sendPaymentCompletedEvent(
-                argThat(event -> event.status() == PaymentStatus.FAILED)
-        );
-    }
-
-    @Test
-    void kafkaFailureDoesNotBreakProcessingAndPaymentIsStillSaved() {
-        Payment payment = payment();
-        mockPaymentClaim(payment);
-
-        when(paymentGatewayClient.generateRandomNumber()).thenReturn(42);
-
-        when(paymentRepository.save(any(Payment.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        doThrow(new IllegalStateException("Kafka is down"))
-                .when(paymentEventProducer)
-                .sendPaymentCompletedEvent(any(PaymentCompletedEvent.class));
-
-        assertDoesNotThrow(
-                () -> paymentProcessingService.processPaymentAsync("p-1")
-        );
-
-        assertEquals(PaymentStatus.SUCCESS, payment.getStatus());
-
-        verify(paymentRepository).save(payment);
+        verify(paymentEventPublisher).publish(payment);
     }
 
     @Test
@@ -173,7 +133,7 @@ class PaymentProcessingServiceTest {
 
         paymentProcessingService.processPaymentAsync("p-1");
 
-        verifyNoInteractions(paymentGatewayClient, paymentEventProducer);
+        verifyNoInteractions(paymentGatewayClient, paymentEventPublisher);
         verifyNoInteractions(paymentRepository);
     }
 
@@ -191,7 +151,7 @@ class PaymentProcessingServiceTest {
                 () -> paymentProcessingService.processPaymentAsync("p-1")
         );
 
-        verifyNoInteractions(paymentGatewayClient, paymentEventProducer);
+        verifyNoInteractions(paymentGatewayClient, paymentEventPublisher);
         verifyNoInteractions(paymentRepository);
     }
 

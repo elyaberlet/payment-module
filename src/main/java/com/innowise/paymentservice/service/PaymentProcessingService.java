@@ -1,8 +1,7 @@
 package com.innowise.paymentservice.service;
 
 import com.innowise.paymentservice.client.PaymentGatewayClient;
-import com.innowise.paymentservice.event.PaymentCompletedEvent;
-import com.innowise.paymentservice.event.PaymentEventProducer;
+import com.innowise.paymentservice.event.PaymentEventPublisher;
 import com.innowise.paymentservice.model.Payment;
 import com.innowise.paymentservice.model.PaymentStatus;
 import com.innowise.paymentservice.repository.PaymentRepository;
@@ -29,7 +28,7 @@ public class PaymentProcessingService {
 
     private final PaymentRepository paymentRepository;
     private final PaymentGatewayClient paymentGatewayClient;
-    private final PaymentEventProducer paymentEventProducer;
+    private final PaymentEventPublisher paymentEventPublisher;
     private final MongoTemplate mongoTemplate;
 
     @Async
@@ -70,7 +69,7 @@ public class PaymentProcessingService {
 
         Payment updatedPayment = paymentRepository.save(payment);
 
-        publishPaymentEvent(updatedPayment);
+        paymentEventPublisher.publish(updatedPayment);
 
         log.info(
                 "Payment {} processed. Status: {}",
@@ -108,26 +107,5 @@ public class PaymentProcessingService {
                 FindAndModifyOptions.options().returnNew(true),
                 Payment.class
         );
-    }
-
-    private void publishPaymentEvent(Payment payment) {
-
-        PaymentCompletedEvent event = new PaymentCompletedEvent(
-                payment.getId(),
-                payment.getOrderId(),
-                payment.getUserId(),
-                payment.getStatus(),
-                payment.getPaymentAmount()
-        );
-
-        try {
-            paymentEventProducer.sendPaymentCompletedEvent(event);
-        } catch (Exception exception) {
-            log.error(
-                    "Failed to publish payment event for {}",
-                    payment.getId(),
-                    exception
-            );
-        }
     }
 }

@@ -35,4 +35,7 @@ public class Payment {
 
     @Field("processing_until")
     private Instant processingUntil;
+
+    @Field("event_published")
+    private boolean eventPublished;
 }
